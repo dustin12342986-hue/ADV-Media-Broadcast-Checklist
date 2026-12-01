@@ -14,7 +14,7 @@
   ============================================================================
   The lobby TV and the first screen of the app. Rotates through what the crew
   needs to know: next call, what's coming up, open shifts, gear status, the
-  Bring a Show program, the Academy sign-up, shout-outs, season numbers,
+  Bring a Show program (5% for a contact, 10% for the whole show), the Academy sign-up, shout-outs, season numbers,
   and a page of links to every crew app.
 
   EVERYTHING ON IT IS LIVE. It reads the same Firebase nodes as
@@ -236,6 +236,17 @@
   .poster .tagline { font-weight:700; font-size:clamp(10.5px,.8vw,16px); letter-spacing:.18em; text-transform:uppercase; color:var(--accent); }
   .poster h3 { font-family:var(--display); font-weight:400; text-transform:uppercase; font-size:clamp(28px,3vw,62px); line-height:.95; margin:.25em 0 .2em; }
   .poster p { margin:0; color:var(--text-muted); font-size:clamp(13px,1.1vw,22px); font-weight:500; }
+
+  /* Bring a show: two tiers */
+  .tiers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.6vw,32px); margin-top:clamp(16px,2vw,40px); }
+  @media (max-width:820px) { .tiers { grid-template-columns:minmax(0,1fr); } }
+  .tier { border-radius:16px; padding:clamp(16px,1.8vw,36px); background:var(--panel); border:1px solid var(--border); min-width:0; }
+  .tier.top { background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, var(--panel)) 0%, var(--panel) 65%); border-color:color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .tier-pct { font-family:var(--display); line-height:.85; color:var(--accent); font-size:clamp(72px,9vw,190px); }
+  .tier-pct small { font-size:.45em; vertical-align:top; margin-left:.04em; }
+  .tier-name { font-family:var(--display); text-transform:uppercase; font-size:clamp(24px,2.6vw,54px); line-height:1; margin:.25em 0 .35em; }
+  .tier p { margin:0 0 .5em; color:var(--text); font-size:clamp(14px,1.25vw,26px); line-height:1.35; font-weight:500; }
+  .tier p.tier-note { color:var(--text-muted); font-size:clamp(12.5px,1vw,20px); font-weight:600; margin:0; }
 
   /* 10% hero numeral */
   .giant { font-family:var(--display); line-height:.8; color:var(--accent); font-size:clamp(150px,26vw,560px); letter-spacing:-.02em;  }
@@ -807,28 +818,40 @@ function slideGear() {
 
 function money(n) { return "$" + Math.round(Number(n) || 0).toLocaleString(); }
 
+// Two tiers, so nobody has to do the whole job to get paid for helping.
+//   5%  Open the door: bring a real contact (an athletic director, a complex,
+//       a venue manager) or set up the meeting. Paid only once that contact
+//       books and pays for a show.
+//   10% Bring the whole show: line up the event and hand it over ready to
+//       book. We quote it, book it and build it out.
+// Either way the percent is of the gross on the first booked and paid show.
 function slideBring() {
   const r = S.board.referrals || {};
   const hasNums = r.paidTotal != null || r.inProgress != null || r.booked != null;
   return `${back("Bring a show")}
-    <div class="split even">
-      <div class="giant wipe" style="--i:0">10<small>%</small></div>
-      <div>
-        <div ${ani(1)}><div class="eyebrow">Crew program</div></div>
-        <h1 class="mega md" ${ani(2)}>Bring a show. <em>Earn 10%.</em></h1>
-        <div class="lede" ${ani(3)}>10% of the gross on the first booked and paid show you bring to ADV.</div>
-        <div class="steps">
-          <div class="step" ${ani(4)}><b>1</b>Tell Dustin or Aracely about the show</div>
-          <div class="step" ${ani(5)}><b>2</b>We quote it and book it</div>
-          <div class="step" ${ani(6)}><b>3</b>The client pays, and your 10% goes out</div>
-        </div>
-        ${hasNums ? `<div class="stats">
-          <div class="stat" ${ani(7)}><div class="k">Paid to crew</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${money(r.paidTotal)}</div></div>
-          <div class="stat" ${ani(8)}><div class="k">In progress</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${esc(r.inProgress || 0)}</div></div>
-          <div class="stat" ${ani(9)}><div class="k">Booked</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${esc(r.booked || 0)}</div></div>
-        </div>` : ""}
+    <div ${ani(0)}><div class="eyebrow">Crew program</div></div>
+    <h1 class="mega md" ${ani(1)}>Bring us work. <em>Get paid.</em></h1>
+    <div class="lede" ${ani(2)}>Two ways to earn, paid on the gross of the first show once it is booked and the client pays.</div>
+    <div class="tiers">
+      <div class="tier" ${ani(3)}>
+        <div class="tier-pct">5<small>%</small></div>
+        <div class="tier-name">Open the door</div>
+        <p>Bring us the contact. An athletic director, an athletic complex, a venue manager. Or set up the meeting and tell them ADV is interested.</p>
+        <p class="tier-note">Paid when that contact books a show and pays.</p>
       </div>
-    </div>`;
+      <div class="tier top" ${ani(4)}>
+        <div class="tier-pct">10<small>%</small></div>
+        <div class="tier-name">Bring the whole show</div>
+        <p>Line up the event start to finish and hand it to us ready to book. We quote it, book it and build it out.</p>
+        <p class="tier-note">Paid when the show is booked and the client pays.</p>
+      </div>
+    </div>
+    <div class="step" ${ani(5)} style="margin-top:clamp(12px,1.4vw,28px)"><b>&rarr;</b>Start with Dustin or Aracely, so your name is on the lead</div>
+    ${hasNums ? `<div class="stats">
+      <div class="stat" ${ani(6)}><div class="k">Paid to crew</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${money(r.paidTotal)}</div></div>
+      <div class="stat" ${ani(7)}><div class="k">In progress</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${esc(r.inProgress || 0)}</div></div>
+      <div class="stat" ${ani(8)}><div class="k">Booked</div><div class="v" style="font-size:clamp(34px,4vw,86px)">${esc(r.booked || 0)}</div></div>
+    </div>` : ""}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1031,7 +1054,7 @@ function buildTicker() {
   if (open) items.push(["Shifts", `${open} open shift${open === 1 ? "" : "s"} in Teams`]);
   const bad = Object.values(S.cables || {}).filter((c) => c && c.status && c.status !== "good");
   bad.slice(0, 3).forEach((c) => items.push(["Gear", `${c.label || "Cable"} marked ${c.status}`]));
-  items.push(["Bonus", "Bring a show, earn 10% of the gross"]);
+  items.push(["Bonus", "Bring us a contact, earn 5%. Bring the whole show, earn 10%"]);
   if ((S.board.academy || {}).url) items.push(["Academy", "Want to learn? Scan the code when it comes up"]);
   const t = document.getElementById("ticker");
   t.innerHTML = items.map(([k, v]) => `<span><b>${esc(k)}</b>${esc(v)}</span>`).join("");
